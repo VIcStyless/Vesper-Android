@@ -50,6 +50,7 @@ class VesperActivity : ComponentActivity() {
             return
         }
         enableEdgeToEdge()
+        Experience.load(this)
         setContent { VesperTheme { VesperApp(refresh.intValue) } }
     }
 
@@ -59,49 +60,29 @@ class VesperActivity : ComponentActivity() {
     }
 }
 
-private enum class Tab(val label: String) { HOME("Home"), INSTANCES("Instances"), MODS("Mods"), SETTINGS("Settings") }
-
 @Composable
 private fun VesperApp(refresh: Int) {
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     var version by remember { mutableIntStateOf(0) }
+    var creating by remember { mutableStateOf(false) }
     val tick = refresh + version
     val snackbar = remember { SnackbarHostState() }
     val bump: () -> Unit = { version++ }
-    Scaffold(
-        containerColor = VesperColors.bg,
-        snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = {
-            NavigationBar(containerColor = VesperColors.surface) {
-                Tab.entries.forEach { t ->
-                    NavigationBarItem(
-                        selected = tab == t,
-                        onClick = { tab = t },
-                        icon = {
-                            Icon(
-                                when (t) {
-                                    Tab.HOME -> Icons.Default.Home
-                                    Tab.INSTANCES -> Icons.Default.Star
-                                    Tab.MODS -> Icons.Default.Build
-                                    Tab.SETTINGS -> Icons.Default.Settings
-                                }, contentDescription = null,
-                            )
-                        },
-                        label = { Text(t.label) },
-                    )
-                }
+    ExperienceFrame(tab, { tab = it }, snackbar) {
+        when (tab) {
+            Tab.HOME -> when (Experience.current) {
+                Experience.NEXUS -> HomeScreen(tick, onOpenInstances = { tab = Tab.INSTANCES }, onOpenMods = { tab = Tab.MODS }, changed = bump)
+                Experience.COMMAND -> CommandHome(tick, bump, onOpenDevice = { tab = Tab.DEVICE })
+                Experience.ATELIER -> AtelierHome(tick, bump)
+                Experience.VOXEL -> VoxelHome(tick, bump, onCreate = { creating = true })
             }
-        },
-    ) { pad ->
-        Box(Modifier.padding(pad).fillMaxSize()) {
-            when (tab) {
-                Tab.HOME -> HomeScreen(tick, onOpenInstances = { tab = Tab.INSTANCES }, onOpenMods = { tab = Tab.MODS })
-                Tab.INSTANCES -> InstancesScreen(tick, snackbar, bump)
-                Tab.MODS -> ModsScreen(tick, snackbar)
-                Tab.SETTINGS -> SettingsScreen(tick, snackbar, bump)
-            }
+            Tab.INSTANCES -> InstancesScreen(tick, snackbar, bump)
+            Tab.MODS -> ModsScreen(tick, snackbar)
+            Tab.DEVICE -> DeviceScreen(tick, snackbar)
+            Tab.SETTINGS -> SettingsScreen(tick, snackbar, bump, onOpenDevice = { tab = Tab.DEVICE })
         }
     }
+    if (creating) CreateInstanceDialog(snackbar, onDone = { creating = false; bump() }, onDismiss = { creating = false })
 }
 
 // ---------------------------------------------------------------------------------------- home
@@ -109,7 +90,8 @@ private fun VesperApp(refresh: Int) {
 private data class News(val title: String, val version: String, val type: String, val image: String?, val text: String)
 
 @Composable
-private fun HomeScreen(tick: Int, onOpenInstances: () -> Unit, onOpenMods: () -> Unit) {
+private fun HomeScreen(tick: Int, onOpenInstances: () -> Unit, onOpenMods: () -> Unit, changed: () -> Unit) {
+    val library = remember(tick) { runCatching { Engine.instances() }.getOrDefault(emptyList()) }
     val ctx = LocalContext.current
     val instance = remember(tick) { runCatching { Engine.current() }.getOrNull() }
     val accounts = remember(tick) { runCatching { Engine.accounts() }.getOrDefault(emptyList()) }
@@ -163,6 +145,13 @@ private fun HomeScreen(tick: Int, onOpenInstances: () -> Unit, onOpenMods: () ->
                         OutlinedButton(onClick = onOpenInstances) { Text("Change") }
                     }
                 }
+            }
+        }
+        if (library.size > 1) item {
+            Text("Your library", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(10.dp))
+            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(library, key = { it.key }) { inst -> Cover(inst, inst.key == instance?.key) { Engine.select(inst.key); changed() } }
             }
         }
         item {
@@ -532,7 +521,7 @@ private fun compact(n: Long): String = when {
 // ------------------------------------------------------------------------------------ settings
 
 @Composable
-private fun SettingsScreen(tick: Int, snackbar: SnackbarHostState, changed: () -> Unit) {
+private fun SettingsScreen(tick: Int, snackbar: SnackbarHostState, changed: () -> Unit, onOpenDevice: () -> Unit = {}) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val accounts = remember(tick) { runCatching { Engine.accounts() }.getOrDefault(emptyList()) }
@@ -543,6 +532,9 @@ private fun SettingsScreen(tick: Int, snackbar: SnackbarHostState, changed: () -
     var removing by remember { mutableStateOf<Engine.Account?>(null) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Text("Settings", style = MaterialTheme.typography.headlineMedium) }
+
+        item { Section("Experience") }
+        item { ExperiencePicker() }
 
         item { Section("Accounts") }
         if (accounts.isEmpty()) item { Text("No accounts yet.", color = VesperColors.muted) }
@@ -576,6 +568,7 @@ private fun SettingsScreen(tick: Int, snackbar: SnackbarHostState, changed: () -
         }
 
         item { Section("Game") }
+        item { SettingLink("Device Lab", "Hardware, live memory, battery and thermal status, with recommendations") { onOpenDevice() } }
         item { SettingLink("Touch controls", "Edit, import and choose control layouts") { ctx.startActivity(Intent(ctx, CustomControlsActivity::class.java)) } }
         item { SettingLink("Engine settings", "Renderer, video, Java runtimes, controls and mod-loader installers") { Engine.open(ctx, Engine.ACTION_SETTINGS) } }
 
