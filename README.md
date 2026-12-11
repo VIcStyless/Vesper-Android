@@ -9,7 +9,7 @@
 
 ### Install
 
-1. Download the APK from the [latest release](https://github.com/VIcStyless/Vesper-Android/releases/latest).
+1. Download **Vesper-Android-arm64.apk** (most phones) or the universal **Vesper-Android.apk** from the [latest release](https://github.com/VIcStyless/Vesper-Android/releases/latest).
 2. Open it and allow installing from this source when Android asks.
 3. Requirements: Android 5.0 or later (64-bit, Android 8+ and 4 GB of RAM recommended). Modern versions and mods need a recent phone.
 
