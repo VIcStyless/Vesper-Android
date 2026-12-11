@@ -11,6 +11,8 @@ on:
   push:
     branches-ignore:
       - 'l10n_v3_openjdk'
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 jobs:
