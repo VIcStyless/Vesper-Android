@@ -86,10 +86,11 @@ android {
             keyPassword "android"
         }
         customRelease {
-            storeFile file("aamc_upload.jks")
-            storePassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
-            keyAlias "android_github_release"
-            keyPassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
+            // Vesper's own release key; CI writes it from the VESPER_KEYSTORE_BASE64 secret.
+            storeFile file(System.getenv("VESPER_KEYSTORE_PATH") ?: "vesper-release.jks")
+            storePassword System.getenv("VESPER_KEYSTORE_PASSWORD")
+            keyAlias "vesper"
+            keyPassword System.getenv("VESPER_KEYSTORE_PASSWORD")
         }
         googlePlayBuild {
             storeFile file("upload.jks")
@@ -100,7 +101,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "org.angelauramc.amethyst"
+        applicationId "dev.vesper.android"
         minSdkVersion 21
         targetSdkVersion 34
         versionCode 10000000
@@ -122,11 +123,11 @@ android {
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.customDebug
-            resValue "string", "app_name", "Amethyst (Debug)"
-            resValue "string", "app_short_name", "Amethyst (Debug)"
-            resValue 'string', 'application_package', 'org.angelauramc.amethyst.debug'
-            resValue 'string', 'storageProviderAuthorities', 'org.angelauramc.amethyst.scoped.gamefolder.debug'
-            resValue 'string', 'shareProviderAuthority', 'org.angelauramc.amethyst.scoped.controlfolder.debug'
+            resValue "string", "app_name", "Vesper (Debug)"
+            resValue "string", "app_short_name", "Vesper (Debug)"
+            resValue 'string', 'application_package', 'dev.vesper.android.debug'
+            resValue 'string', 'storageProviderAuthorities', 'dev.vesper.android.scoped.gamefolder.debug'
+            resValue 'string', 'shareProviderAuthority', 'dev.vesper.android.scoped.controlfolder.debug'
         }
         proguard {
             initWith debug
@@ -146,10 +147,10 @@ android {
             // defaultConfig already set
             // multiDexEnabled = true
             // debuggable = true
-            resValue "string", "app_name", "Amethyst"
-            resValue "string", "app_short_name", "Amethyst"
-            resValue 'string', 'storageProviderAuthorities', 'org.angelauramc.amethyst.scoped.gamefolder'
-            resValue 'string', 'application_package', 'org.angelauramc.amethyst'
+            resValue "string", "app_name", "Vesper"
+            resValue "string", "app_short_name", "Vesper"
+            resValue 'string', 'storageProviderAuthorities', 'dev.vesper.android.scoped.gamefolder'
+            resValue 'string', 'application_package', 'dev.vesper.android'
         }
         gplay {
             initWith release

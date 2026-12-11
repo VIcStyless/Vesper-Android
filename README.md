@@ -1,3 +1,37 @@
+<p align="center"><img src="vesper-logo.svg" width="110" alt="Vesper"></p>
+<h1 align="center">Vesper for Android</h1>
+<p align="center">Play Minecraft: Java Edition on your Android phone or tablet.<br>
+<a href="https://vicstyless.github.io/Vesper/">Website</a> · <a href="https://github.com/VIcStyless/Vesper-Android/releases/latest">Download</a> · <a href="https://github.com/VIcStyless/Vesper">Vesper for desktop</a> · <a href="https://github.com/VIcStyless/Vesper-iOS">Vesper for iPhone &amp; iPad</a></p>
+
+---
+
+**Vesper for Android** is the mobile edition of [Vesper](https://github.com/VIcStyless/Vesper). It is a fork of **[Amethyst](https://github.com/AngelAuraMC/Amethyst-Android)** by AngelAuraMC, which itself descends from [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher) and [Boardwalk](https://github.com/zhuowei/Boardwalk). All of the hard work — the Java runtime for Android, the LWJGL and OpenGL translation layers, touch controls and mod-loader support — is theirs. Vesper adds its name, look and release builds on top. Please support the upstream projects.
+
+### Install
+
+1. Download the APK from the [latest release](https://github.com/VIcStyless/Vesper-Android/releases/latest).
+2. Open it and allow installing from this source when Android asks.
+3. Requirements: Android 5.0 or later (64-bit, Android 8+ and 4 GB of RAM recommended). Modern versions and mods need a recent phone.
+
+### Accounts
+
+- **Microsoft account that owns Minecraft: Java Edition:** plays everything.
+- **Microsoft account without the game:** plays the official demo.
+- **Local (offline) accounts** only unlock after a Microsoft account that owns the game has signed in. Vesper doesn't offer cracked play.
+
+### Differences from Amethyst
+
+- Vesper name, icon and colors. The app ID is `dev.vesper.android`, so it installs alongside Amethyst. Game files live in `games/Vesper`.
+- APKs are built by GitHub Actions from this repository.
+
+### License
+
+GNU LGPL v3.0, the same as upstream (see [LICENSE](LICENSE)). The changes are visible in this repository's history on top of the upstream code. Minecraft is a trademark of Mojang Studios; Vesper is not affiliated with Mojang or Microsoft.
+
+---
+
+<details><summary><b>Upstream README (Amethyst)</b></summary>
+
 <h1 align="center">Angel Aura Amethyst</h1>
 
 <img src="https://github.com/AngelAuraMC/Amethyst-Android/blob/v3_openjdk/app_pojavlauncher/src/main/assets/amethyst.png" align="left" width="130" height="130" alt="Amethyst logo">
@@ -163,3 +197,5 @@ Future plans include:
 * Enhancing the mod installation experience.
 
 We welcome community feedback and suggestions for our roadmap.  Please feel free to open a feature request in our [issue tracker](https://github.com/AngelAuraMC/Amethyst-Android/issues).
+
+</details>
