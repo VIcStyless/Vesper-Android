@@ -42,6 +42,13 @@ class VesperActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // If Android restored this screen after killing the app, the engine isn't set up yet:
+        // go through the storage check, which initializes it and comes back here.
+        if (net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF == null) {
+            startActivity(Intent(this, net.kdt.pojavlaunch.TestStorageActivity::class.java))
+            finish()
+            return
+        }
         enableEdgeToEdge()
         setContent { VesperTheme { VesperApp(refresh.intValue) } }
     }
