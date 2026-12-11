@@ -1,3 +1,42 @@
+<p align="center"><img src="vesper-logo.svg" width="110" alt="Vesper"></p>
+<h1 align="center">Vesper for Android</h1>
+<p align="center">Play Minecraft: Java Edition on your Android phone or tablet.<br>
+<a href="https://github.com/VIcStyless/Vesper-Android/releases/latest"><b>Download</b></a> · <a href="https://vicstyless.github.io/Vesper/">Website</a> · <a href="https://github.com/VIcStyless/Vesper">Vesper for desktop</a></p>
+
+---
+
+Vesper for Android pairs a **new launcher, written from scratch in Kotlin and Jetpack Compose**, with the **[Amethyst](https://github.com/AngelAuraMC/Amethyst-Android)** game engine by AngelAuraMC, which descends from [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher) and [Boardwalk](https://github.com/zhuowei/Boardwalk). The engine does the hard part: the Java runtime for Android, the graphics translation and touch controls. Please support its developers.
+
+### Features
+
+- **Home:** one big Play button, your account and the latest Minecraft news.
+- **Instances:** every instance has its own version, mods, worlds and settings. Create Vanilla, Fabric or Quilt instances from any release or snapshot.
+- **Mods:** browse Modrinth filtered to your instance's version and loader. Install in one tap, with required dependencies included and every file checked. Turn mods on or off, or remove them.
+- **Settings:** accounts, a memory slider with advice for your device, touch controls and the engine's renderer and Java settings.
+- **Smaller downloads:** one APK per CPU type; the arm64 one fits almost every phone.
+
+### Install
+
+Download **Vesper-Android-arm64.apk** (most phones) or the universal **Vesper-Android.apk** from the [latest release](https://github.com/VIcStyless/Vesper-Android/releases/latest), open it and allow installing from your browser. Requires Android 7.0+; Android 8+ with 4 GB of RAM is recommended.
+
+### Accounts
+
+A Microsoft account that owns Minecraft: Java Edition plays everything; one without the game plays the demo. Offline accounts unlock only after a Microsoft account that owns the game has signed in. No cracked play.
+
+### How it's built
+
+- `app_pojavlauncher/src/main/java/dev/vesper/app/`: the Vesper launcher (Compose UI, instances, Modrinth, Fabric/Quilt setup).
+- The rest is the Amethyst engine, kept as close to upstream as possible so engine updates are easy to bring in. Vesper's changes to it are the app ID (`dev.vesper.android`), name, icons and colors, the `games/Vesper` folder, and a hook that lets the new launcher start the game, sign-in and engine settings.
+- `.github/workflows/android.yml` builds, signs and checks the APKs, and publishes tagged versions.
+
+### License
+
+GNU LGPL v3.0, like the engine (see [LICENSE](LICENSE)). Minecraft is a trademark of Mojang Studios; Vesper is not affiliated with Mojang or Microsoft.
+
+---
+
+<details><summary><b>Engine README (Amethyst)</b></summary>
+
 <h1 align="center">Angel Aura Amethyst</h1>
 
 <img src="https://github.com/AngelAuraMC/Amethyst-Android/blob/v3_openjdk/app_pojavlauncher/src/main/assets/amethyst.png" align="left" width="130" height="130" alt="Amethyst logo">
@@ -163,3 +202,5 @@ Future plans include:
 * Enhancing the mod installation experience.
 
 We welcome community feedback and suggestions for our roadmap.  Please feel free to open a feature request in our [issue tracker](https://github.com/AngelAuraMC/Amethyst-Android/issues).
+
+</details>

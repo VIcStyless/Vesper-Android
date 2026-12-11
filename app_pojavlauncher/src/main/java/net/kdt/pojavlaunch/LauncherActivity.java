@@ -11,8 +11,12 @@ import android.app.NotificationManager;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.content.Intent;
 import android.os.Build;
+import androidx.annotation.Nullable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.OpenableColumns;
 import android.util.Log;
 import android.view.View;
@@ -72,6 +76,31 @@ import java.util.List;
 import java.util.Locale;
 
 public class LauncherActivity extends BaseActivity {
+    /**
+     * Vesper: the new launcher screen (dev.vesper.app.VesperActivity) sends Play, add-account and
+     * settings requests here, so they run through the engine's own launch and sign-in code.
+     */
+    private void handleVesperAction(@Nullable Intent intent) {
+        if (intent == null) return;
+        String action = intent.getStringExtra(dev.vesper.app.Engine.EXTRA_ACTION);
+        if (action == null) return;
+        intent.removeExtra(dev.vesper.app.Engine.EXTRA_ACTION);
+        // Run after the views and listeners above are ready.
+        new Handler(Looper.getMainLooper()).post(() -> {
+            switch (action) {
+                case dev.vesper.app.Engine.ACTION_PLAY: ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true); break;
+                case dev.vesper.app.Engine.ACTION_ADD_ACCOUNT: ExtraCore.setValue(ExtraConstants.SELECT_AUTH_METHOD, true); break;
+                case dev.vesper.app.Engine.ACTION_SETTINGS: Tools.swapFragment(this, LauncherPreferenceFragment.class, SETTING_FRAGMENT_TAG, null); break;
+            }
+        });
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        handleVesperAction(intent);
+    }
+
     public static final String SETTING_FRAGMENT_TAG = "SETTINGS_FRAGMENT";
 
     public final ActivityResultLauncher<Object> modInstallerLauncher =
@@ -343,6 +372,7 @@ public class LauncherActivity extends BaseActivity {
         mInstallTracker = new ModloaderInstallTracker(this);
 
         mProgressLayout.observe(ProgressLayout.DOWNLOAD_MINECRAFT);
+        handleVesperAction(getIntent());
         mProgressLayout.observe(ProgressLayout.UNPACK_RUNTIME);
         mProgressLayout.observe(ProgressLayout.INSTALL_MODPACK);
         mProgressLayout.observe(ProgressLayout.AUTHENTICATE_MICROSOFT);

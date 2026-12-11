@@ -66,7 +66,8 @@ public class TestStorageActivity extends Activity {
         AsyncAssetManager.unpackComponents(this);
         AsyncAssetManager.unpackSingleFiles(this);
 
-        Intent intent =  new Intent(this, LauncherActivity.class);
+        // Vesper: open the new launcher screen (dev.vesper.app.VesperActivity).
+        Intent intent =  new Intent(this, dev.vesper.app.VesperActivity.class);
         startActivity(intent);
         finish();
     }

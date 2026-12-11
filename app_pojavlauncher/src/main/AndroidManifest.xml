@@ -58,6 +58,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Vesper's launcher screen; the engine's LauncherActivity handles launching and sign-in. -->
+        <activity
+            android:name="dev.vesper.app.VesperActivity"
+            android:exported="false"
+            android:label="@string/app_short_name"
+            android:theme="@style/Theme.Vesper"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".LauncherActivity"
             android:label="@string/app_short_name"

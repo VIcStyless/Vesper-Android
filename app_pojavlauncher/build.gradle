@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.application' version '9.3.1'
+    id 'org.jetbrains.kotlin.plugin.compose'
 }
 
 static def getDate() { return new Date().format('yyyyMMdd') }
@@ -86,10 +87,11 @@ android {
             keyPassword "android"
         }
         customRelease {
-            storeFile file("aamc_upload.jks")
-            storePassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
-            keyAlias "android_github_release"
-            keyPassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
+            // Vesper's release key; CI writes it from the VESPER_KEYSTORE_BASE64 secret.
+            storeFile file(System.getenv("VESPER_KEYSTORE_PATH") ?: "vesper-release.jks")
+            storePassword System.getenv("VESPER_KEYSTORE_PASSWORD")
+            keyAlias "vesper"
+            keyPassword System.getenv("VESPER_KEYSTORE_PASSWORD")
         }
         googlePlayBuild {
             storeFile file("upload.jks")
@@ -100,8 +102,8 @@ android {
     }
 
     defaultConfig {
-        applicationId "org.angelauramc.amethyst"
-        minSdkVersion 21
+        applicationId "dev.vesper.android"
+        minSdkVersion 24
         targetSdkVersion 34
         versionCode 10000000
         versionName getVersionName()
@@ -122,11 +124,11 @@ android {
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.customDebug
-            resValue "string", "app_name", "Amethyst (Debug)"
-            resValue "string", "app_short_name", "Amethyst (Debug)"
-            resValue 'string', 'application_package', 'org.angelauramc.amethyst.debug'
-            resValue 'string', 'storageProviderAuthorities', 'org.angelauramc.amethyst.scoped.gamefolder.debug'
-            resValue 'string', 'shareProviderAuthority', 'org.angelauramc.amethyst.scoped.controlfolder.debug'
+            resValue "string", "app_name", "Vesper (Debug)"
+            resValue "string", "app_short_name", "Vesper (Debug)"
+            resValue 'string', 'application_package', 'dev.vesper.android.debug'
+            resValue 'string', 'storageProviderAuthorities', 'dev.vesper.android.scoped.gamefolder.debug'
+            resValue 'string', 'shareProviderAuthority', 'dev.vesper.android.scoped.controlfolder.debug'
         }
         proguard {
             initWith debug
@@ -146,10 +148,10 @@ android {
             // defaultConfig already set
             // multiDexEnabled = true
             // debuggable = true
-            resValue "string", "app_name", "Amethyst"
-            resValue "string", "app_short_name", "Amethyst"
-            resValue 'string', 'storageProviderAuthorities', 'org.angelauramc.amethyst.scoped.gamefolder'
-            resValue 'string', 'application_package', 'org.angelauramc.amethyst'
+            resValue "string", "app_name", "Vesper"
+            resValue "string", "app_short_name", "Vesper"
+            resValue 'string', 'storageProviderAuthorities', 'dev.vesper.android.scoped.gamefolder'
+            resValue 'string', 'application_package', 'dev.vesper.android'
         }
         gplay {
             initWith release
@@ -167,13 +169,23 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
     bundle {
         language {
             enableSplit = false
+        }
+    }
+
+    // One APK per CPU type (a phone only needs its own native libraries) plus a universal APK.
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86'
+            universalApk true
         }
     }
 
@@ -188,6 +200,7 @@ android {
     }
 
     buildFeatures {
+        compose true
         prefab true
         buildConfig true
     }
@@ -252,6 +265,15 @@ dependencies {
     implementation "net.java.dev.jna:jna:5.14.0@aar"
 
     implementation project(":androidnsbypass")
+
+    // Vesper's launcher UI (Jetpack Compose). Versions built with Kotlin <= 2.2 to match AGP 9.3's compiler.
+    implementation platform('androidx.compose:compose-bom:2026.06.00')
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-core'
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.activity:activity-compose:1.11.0'
+    implementation 'io.coil-kt.coil3:coil-compose:3.2.0'
+    implementation 'io.coil-kt.coil3:coil-network-okhttp:3.2.0'
 
 }
 apply from: rootProject.file('gradle/prefab_bypass.gradle')

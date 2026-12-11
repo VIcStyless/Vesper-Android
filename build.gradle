@@ -3,6 +3,8 @@ import java.security.MessageDigest
 plugins{
     id 'com.android.application' version '9.3.1' apply false
     id 'com.android.library' version '9.3.1' apply false
+    // AGP 9 compiles Kotlin itself (Kotlin 2.2.10); this adds the matching Compose compiler.
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.2.10' apply false
 }
 
 static void hashFileWithDigest(File fileToHash, MessageDigest digest){
