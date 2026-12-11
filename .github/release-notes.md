@@ -1,5 +1,9 @@
 **Vesper for Android** — play Minecraft: Java Edition on your phone, with Vesper's new launcher.
 
+### New in 2.1
+- **Experiences:** Nexus (cover shelves), Command (side rail, live device panels), Atelier (editorial, light) and Voxel (Minecraft hotbar and inventory). Pick one in Settings → Experience; tablets and landscape get a side rail.
+- **Device Lab:** live RAM, storage, battery, temperature and thermal status, with Minecraft recommendations and a one-tap memory setting.
+
 ### What's inside
 - **New launcher:** home screen with Play, your account and Minecraft news; instances with their own version, mods and worlds; Modrinth mod browser with one-tap install (required dependencies included, files checked); memory slider with advice for your device.
 - **Fabric and Quilt** set up for you when you create an instance.
